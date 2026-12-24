@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "SAVE 라이브 콘셉트",
+    "slug": "save-live-concept",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "platforms": ["web", "ios", "android"],
+    "web": { "bundler": "metro", "output": "single" },
+    "experiments": { "baseUrl": "/save-live-concept" }
+  }
+}

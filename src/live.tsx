@@ -7,8 +7,7 @@ export type WatchMode = "video" | "radio";
 
 type Live = {
   tab: Tab; goTo: (tab: Tab) => void;
-  onAir: boolean; startBroadcast: () => void; endBroadcast: () => void;
-  alertsOn: boolean; setAlertsOn: (on: boolean) => void;
+  onAir: boolean;
   pushVisible: boolean; dismissPush: () => void;
   mode: WatchMode; setMode: (mode: WatchMode) => void;
   radioPlaying: boolean; toggleRadio: () => void; stopRadio: () => void;
@@ -16,12 +15,13 @@ type Live = {
 };
 
 const Context = createContext<Live | null>(null);
+/** 방송은 진행자가 켠다. 데모에서는 열고 나서 잠시 뒤에 켜진 것으로 친다. */
+const ON_AIR_AFTER_MS = 2500;
 const PUSH_MS = 8000;
 
 export function LiveProvider({ children }: { children: ReactNode }) {
   const [tab, setTab] = useState<Tab>("news");
   const [onAir, setOnAir] = useState(false);
-  const [alertsOn, setAlertsOn] = useState(true);
   const [pushVisible, setPushVisible] = useState(false);
   const [mode, setModeState] = useState<WatchMode>("video");
   const [arrived, setArrived] = useState(0);
@@ -33,6 +33,11 @@ export function LiveProvider({ children }: { children: ReactNode }) {
     player.loop = true;
     void setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackground: true }).catch(() => {});
   }, [player]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => { setOnAir(true); setPushVisible(true); }, ON_AIR_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     if (!pushVisible) return;
@@ -48,18 +53,15 @@ export function LiveProvider({ children }: { children: ReactNode }) {
 
   const goTo = useCallback((next: Tab) => {
     setTab(next);
-    if (next === "live") setPushVisible(false);
-  }, []);
+    // 방송 화면에 들어가거나 이미 보고 나온 뒤에는 같은 알림을 띄우지 않는다.
+    if (next === "live" || tab === "live") setPushVisible(false);
+  }, [tab]);
   const setMode = useCallback((next: WatchMode) => {
     setModeState(next);
     if (next === "radio") player.play(); else player.pause();
   }, [player]);
   const stopRadio = useCallback(() => { player.pause(); setModeState("video"); }, [player]);
   const toggleRadio = useCallback(() => { if (player.playing) player.pause(); else player.play(); }, [player]);
-  const startBroadcast = useCallback(() => {
-    setArrived(0); setOnAir(true); setPushVisible(alertsOn && tab !== "live");
-  }, [alertsOn, tab]);
-  const endBroadcast = useCallback(() => { setOnAir(false); setPushVisible(false); stopRadio(); }, [stopRadio]);
   const dismissPush = useCallback(() => setPushVisible(false), []);
 
   const breaking = useMemo<News[]>(
@@ -68,8 +70,8 @@ export function LiveProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo(
-    () => ({ tab, goTo, onAir, startBroadcast, endBroadcast, alertsOn, setAlertsOn, pushVisible, dismissPush, mode, setMode, radioPlaying, toggleRadio, stopRadio, breaking }),
-    [tab, goTo, onAir, startBroadcast, endBroadcast, alertsOn, pushVisible, dismissPush, mode, setMode, radioPlaying, toggleRadio, stopRadio, breaking],
+    () => ({ tab, goTo, onAir, pushVisible: pushVisible && tab !== "live", dismissPush, mode, setMode, radioPlaying, toggleRadio, stopRadio, breaking }),
+    [tab, goTo, onAir, pushVisible, dismissPush, mode, setMode, radioPlaying, toggleRadio, stopRadio, breaking],
   );
   return <Context value={value}>{children}</Context>;
 }

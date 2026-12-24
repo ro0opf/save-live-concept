@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Platform, Pressable, StyleSheet, Switch, Text, useWindowDimensions, View } from "react-native";
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { CalendarList } from "../components/CalendarList";
 import { Equalizer } from "../components/Equalizer";
 import { Icon } from "../components/Icon";
@@ -11,9 +11,6 @@ import { BROADCAST_TITLE } from "../config";
 import { CALENDAR, NEWS } from "../data";
 import { useLive } from "../live";
 import { color, CONTENT_MAX, SPLIT, SPLIT_MAX } from "../theme";
-
-// react-native-web에만 있는 속성이라 React Native 타입에는 없다. 켜졌을 때 손잡이 색을 맞춘다.
-const webSwitchProps = Platform.OS === "web" ? { activeThumbColor: "#FFFFFF" } : {};
 
 export function LiveScreen() {
   return useLive().onAir ? <OnAir /> : <OffAir />;
@@ -68,21 +65,12 @@ function RadioStage() {
 }
 
 function OffAir() {
-  const { alertsOn, setAlertsOn } = useLive();
   return (
     <Page>
       <View style={styles.off}>
         <Icon name="live" size={40} color={color.muted} />
         <Text role="heading" aria-level={2} style={styles.offTitle}>지금은 방송 중이 아닙니다</Text>
-        <Text style={styles.offText}>맨 위의 ‘방송 시작하기’를 누르면 방송이 켜졌을 때의 화면을 볼 수 있습니다.</Text>
-      </View>
-      <View style={styles.setting}>
-        <Icon name="bell" size={22} color={color.text} />
-        <View style={styles.settingTexts}>
-          <Text style={styles.settingTitle}>방송 시작 알림</Text>
-          <Text style={styles.settingNote}>방송이 켜지면 바로 알려 드립니다.</Text>
-        </View>
-        <Switch aria-label="방송 시작 알림" value={alertsOn} onValueChange={setAlertsOn} trackColor={{ true: color.primary, false: "#C9D1DA" }} thumbColor="#FFFFFF" {...webSwitchProps} />
+        <Text style={styles.offText}>방송이 시작되면 알림으로 알려 드립니다.</Text>
       </View>
     </Page>
   );
@@ -105,8 +93,4 @@ const styles = StyleSheet.create({
   off: { alignItems: "center", gap: 8, paddingVertical: 56, paddingHorizontal: 20 },
   offTitle: { fontSize: 18, fontWeight: "700", color: color.ink, marginTop: 6 },
   offText: { fontSize: 14, lineHeight: 21, color: color.text, textAlign: "center", maxWidth: 320 },
-  setting: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: color.card, borderRadius: 10, padding: 16 },
-  settingTexts: { flex: 1, gap: 2 },
-  settingTitle: { fontSize: 15, fontWeight: "700", color: color.ink },
-  settingNote: { fontSize: 13, color: color.muted },
 });

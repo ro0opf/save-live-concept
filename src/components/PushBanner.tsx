@@ -21,7 +21,7 @@ function Banner() {
     Animated.timing(shift, { toValue: 1, duration: 260, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
   }, [shift]);
   return (
-    <View style={[styles.layer, { top: insets.top + 56 }]}>
+    <View style={[styles.layer, { top: insets.top + 8 }]}>
       <Animated.View role="alert" style={[styles.card, { opacity: shift, transform: [{ translateY: shift.interpolate({ inputRange: [0, 1], outputRange: [-28, 0] }) }] }]}>
         <Pressable role="button" aria-label="방송 알림 열기" onPress={() => goTo("live")} style={styles.body}>
           <View style={styles.icon}><Icon name="live" size={22} color="#FFFFFF" /></View>

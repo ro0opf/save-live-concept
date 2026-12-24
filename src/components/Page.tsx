@@ -7,6 +7,6 @@ export function Page({ children, maxWidth = CONTENT_MAX }: { children: ReactNode
 }
 
 const styles = StyleSheet.create({
-  scroll: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 28 },
+  scroll: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 28 },
   inner: { width: "100%", alignSelf: "center" },
 });

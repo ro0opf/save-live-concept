@@ -15,17 +15,15 @@ const TABS: { id: Tab; label: string; icon: IconName }[] = [
 ];
 
 export function Shell({ children }: { children: ReactNode }) {
-  const { tab, onAir, mode, pushVisible } = useLive();
+  const { tab, onAir, mode } = useLive();
   const { width } = useWindowDimensions();
   const wide = width >= WIDE;
   const headerMax = tab === "live" && onAir && width >= SPLIT ? SPLIT_MAX : CONTENT_MAX;
   const insets = useSafeAreaInsets();
-  // 알림이 떠 있는 동안에는 같은 내용을 두 번 보여주지 않고, 알림이 사라진 뒤에 줄로 남긴다.
-  const showOnAirBar = onAir && tab !== "live" && !pushVisible;
   const showMini = onAir && mode === "radio" && tab !== "live";
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
-      <DemoStrip />
+      <Text style={styles.notice}>비공식 콘셉트 데모 · 가상 데이터</Text>
       <View style={styles.main}>
         {wide && <View style={styles.rail}><Tabs vertical /></View>}
         <View style={styles.column}>
@@ -34,26 +32,13 @@ export function Shell({ children }: { children: ReactNode }) {
               <Text style={styles.brand}>SAVE <Text style={styles.brandSub}>라이브 콘셉트</Text></Text>
             </View>
           </View>
-          {showOnAirBar && <OnAirBar />}
+          {onAir && tab !== "live" && <OnAirBar />}
           <View style={styles.content}>{children}</View>
           {showMini && <MiniPlayer />}
         </View>
       </View>
       {!wide && <View style={[styles.bottom, { paddingBottom: Math.max(insets.bottom, 8) }]}><Tabs /></View>}
       <PushBanner />
-    </View>
-  );
-}
-
-/** 제품 화면이 아니라 데모를 조작하는 줄. */
-function DemoStrip() {
-  const { onAir, startBroadcast, endBroadcast } = useLive();
-  return (
-    <View style={styles.demo}>
-      <Text style={styles.demoText}>비공식 콘셉트 데모 · 가상 데이터</Text>
-      <Pressable role="button" onPress={onAir ? endBroadcast : startBroadcast} style={styles.demoButton}>
-        <Text style={styles.demoButtonText}>{onAir ? "방송 종료하기" : "방송 시작하기"}</Text>
-      </Pressable>
     </View>
   );
 }
@@ -101,10 +86,7 @@ const styles = StyleSheet.create({
   main: { flex: 1, flexDirection: "row" },
   column: { flex: 1, minWidth: 0 },
   content: { flex: 1 },
-  demo: { backgroundColor: color.ink, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, paddingLeft: 16, paddingRight: 8, paddingVertical: 6 },
-  demoText: { flex: 1, color: color.stageText, fontSize: 12, lineHeight: 17 },
-  demoButton: { minHeight: 36, borderRadius: 8, backgroundColor: "#FFFFFF", paddingHorizontal: 14, justifyContent: "center" },
-  demoButtonText: { fontSize: 13, fontWeight: "700", color: color.ink },
+  notice: { backgroundColor: color.ink, color: color.stageText, fontSize: 12, lineHeight: 17, paddingHorizontal: 16, paddingVertical: 6 },
   header: { height: 52, justifyContent: "center", paddingHorizontal: 16 },
   headerInner: { width: "100%", alignSelf: "center" },
   brand: { fontSize: 19, fontWeight: "800", color: color.ink },
